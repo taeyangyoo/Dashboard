@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard 이동 안내</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --dash-radius: 20px;
+        --dash-radius-md: 14px;
+        --dash-radius-sm: 12px;
+        --dash-radius-pill: 9999px;
+        --dash-accent: #e6332a;
+        --dash-accent-hover: #c42b23;
+        --dash-accent-bg: rgba(230, 51, 42, 0.08);
+        --dash-bg-page: #0d0d0d;
+        --dash-bg-page-from: #121212;
+        --dash-bg-page-to: #0a0a0a;
+        --dash-bg-card: #1c1c1e;
+        --dash-bg-card-elevated: #262628;
+        --dash-bg-hover: #2c2c2e;
+        --dash-border: #3a3a3c;
+        --dash-border-subtle: #2e2e30;
+        --dash-text-primary: #f5f5f5;
+        --dash-text-secondary: #b0b0b0;
+        --dash-text-muted: #808080;
+        --dash-shadow-card: 0 2px 8px rgba(0, 0, 0, 0.4), 0 4px 16px rgba(0, 0, 0, 0.3);
+        --dash-shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+        color: var(--dash-text-primary);
+        background: linear-gradient(165deg, var(--dash-bg-page-from) 0%, var(--dash-bg-page) 50%, var(--dash-bg-page-to) 100%);
+        position: relative;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: -25%;
+        background:
+          radial-gradient(circle at 18% 24%, rgba(230, 51, 42, 0.24), transparent 18%),
+          radial-gradient(circle at 78% 18%, rgba(230, 51, 42, 0.12), transparent 16%),
+          radial-gradient(circle at 72% 76%, rgba(255, 255, 255, 0.04), transparent 14%),
+          radial-gradient(circle at 20% 80%, rgba(230, 51, 42, 0.1), transparent 20%);
+        filter: blur(26px);
+        opacity: 0.88;
+        animation: ambient-flow 16s ease-in-out infinite alternate;
+        pointer-events: none;
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: -10%;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+          linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, transparent 49.7%, rgba(230, 51, 42, 0.3) 50%, transparent 50.3%),
+          linear-gradient(transparent 49.7%, rgba(230, 51, 42, 0.22) 50%, transparent 50.3%);
+        background-size: 68px 68px, 68px 68px, 100% 100%, 100% 100%;
+        background-position: 0 0, 0 0, center center, center center;
+        opacity: 0.6;
+        transform: scale(1.18) translate3d(0, 0, 0);
+        transform-origin: center center;
+        animation: coordinate-drift 14s linear infinite;
+        pointer-events: none;
+      }
+
+      @keyframes ambient-flow {
+        0% {
+          transform: translate3d(-3%, -2%, 0) scale(1.02) rotate(0deg);
+        }
+        50% {
+          transform: translate3d(3%, 2%, 0) scale(1.08) rotate(6deg);
+        }
+        100% {
+          transform: translate3d(-2%, 4%, 0) scale(1.04) rotate(-4deg);
+        }
+      }
+
+      @keyframes coordinate-drift {
+        0% {
+          background-position: 0 0, 0 0, center center, center center;
+          transform: scale(1.18) translate3d(-1.5%, 0, 0);
+        }
+        25% {
+          background-position: 17px 11px, 11px 17px, center center, center center;
+          transform: scale(1.22) translate3d(1.5%, 1.5%, 0);
+        }
+        50% {
+          background-position: 34px 22px, 22px 34px, center center, center center;
+          transform: scale(1.25) translate3d(0, 3%, 0);
+        }
+        75% {
+          background-position: 51px 33px, 33px 51px, center center, center center;
+          transform: scale(1.22) translate3d(-1.5%, 1.5%, 0);
+        }
+        100% {
+          background-position: 68px 44px, 44px 68px, center center, center center;
+          transform: scale(1.18) translate3d(1.5%, 0, 0);
+        }
+      }
+
+      .shell {
+        width: 100%;
+        max-width: 900px;
+        position: relative;
+        z-index: 1;
+        animation: shell-float 9s ease-in-out infinite;
+      }
+
+      .scene {
+        position: relative;
+        min-height: 720px;
+      }
+
+      .route-line {
+        position: absolute;
+        left: 22%;
+        top: 56%;
+        width: 56%;
+        height: 0;
+        border-top: 2px dashed rgba(230, 51, 42, 0.35);
+        transform: translateY(-50%);
+      }
+
+      .route-line::before {
+        content: "";
+        position: absolute;
+        inset: -8px 0;
+        background: linear-gradient(90deg, transparent 0%, rgba(230, 51, 42, 0.22) 50%, transparent 100%);
+        filter: blur(8px);
+      }
+
+      .route-pulse {
+        position: absolute;
+        top: 56%;
+        left: 22%;
+        width: 18px;
+        height: 18px;
+        margin-top: -9px;
+        margin-left: -9px;
+        border-radius: 999px;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(230, 51, 42, 0.95) 48%, rgba(230, 51, 42, 0.18) 100%);
+        box-shadow: 0 0 22px rgba(230, 51, 42, 0.65);
+        animation: route-travel 4.8s ease-in-out infinite;
+      }
+
+      .marker {
+        position: absolute;
+        width: 96px;
+        height: 96px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .marker-a {
+        left: 22%;
+        top: 56%;
+        transform: translate(-50%, -50%);
+        animation: marker-a-drift 8s ease-in-out infinite;
+      }
+
+      .marker-b {
+        left: 78%;
+        top: 56%;
+        transform: translate(-50%, -50%);
+        animation: marker-b-drift 8s ease-in-out infinite;
+      }
+
+      .marker::after {
+        content: "";
+        position: absolute;
+        width: 180px;
+        height: 180px;
+        border-radius: 999px;
+      }
+
+      .marker-a::after {
+        border: 1px solid rgba(148, 163, 184, 0.15);
+        box-shadow: 0 0 0 14px rgba(148, 163, 184, 0.03);
+      }
+
+      .marker-b::after {
+        border: 1px solid rgba(230, 51, 42, 0.18);
+        box-shadow: 0 0 0 14px rgba(230, 51, 42, 0.04);
+        animation: marker-ripple 3.2s ease-out infinite;
+      }
+
+      .icon-badge {
+        position: relative;
+        z-index: 1;
+        width: 76px;
+        height: 76px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 24px;
+        color: #ffffff;
+        padding: 0 10px;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1.2;
+        text-align: center;
+        text-transform: uppercase;
+      }
+
+      .marker-a .icon-badge {
+        background: linear-gradient(180deg, #55606f 0%, #394150 100%);
+        border: 1px solid rgba(148, 163, 184, 0.28);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.12),
+          0 10px 22px rgba(15, 23, 42, 0.28);
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .marker-b .icon-badge {
+        background: linear-gradient(180deg, #ef4a40 0%, var(--dash-accent) 62%, var(--dash-accent-hover) 100%);
+        border: 1px solid rgba(230, 51, 42, 0.5);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.22),
+          0 14px 32px rgba(230, 51, 42, 0.22);
+        animation: icon-pulse 6s ease-in-out infinite;
+      }
+
+      .marker-label {
+        position: absolute;
+        top: 112px;
+        left: 50%;
+        padding: 6px 10px;
+        border: 1px solid rgba(58, 58, 60, 0.72);
+        border-radius: 999px;
+        background: rgba(22, 22, 24, 0.56);
+        color: var(--dash-text-secondary);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        transform: translateX(-50%);
+        white-space: nowrap;
+      }
+
+      .marker-a .marker-label {
+        right: auto;
+      }
+
+      .marker-b .marker-label {
+        left: 50%;
+      }
+
+      .callout {
+        position: absolute;
+        left: 50%;
+        top: 72px;
+        bottom: auto;
+        width: min(560px, calc(100vw - 64px));
+        padding: 22px 24px;
+        border: 1px solid rgba(58, 58, 60, 0.72);
+        border-radius: 18px;
+        background: rgba(22, 22, 24, 0.58);
+        backdrop-filter: blur(12px);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+        transform: translateX(-50%);
+        animation: callout-drift 10s ease-in-out infinite;
+        text-align: center;
+      }
+
+      .meta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-bottom: 14px;
+        color: var(--dash-text-muted);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .meta-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--dash-accent);
+        box-shadow: 0 0 0 6px rgba(230, 51, 42, 0.1);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 34px;
+        line-height: 1.18;
+        letter-spacing: -0.03em;
+      }
+
+      p {
+        margin: 0;
+        color: var(--dash-text-secondary);
+        line-height: 1.6;
+      }
+
+      .lead {
+        max-width: 520px;
+        margin: 14px auto 0;
+        font-size: 15px;
+      }
+
+      .url {
+        display: inline-block;
+        margin: 22px 0 0;
+        max-width: 100%;
+        padding: 16px 18px;
+        border: 1px solid var(--dash-border-subtle);
+        border-radius: var(--dash-radius-md);
+        background: rgba(38, 38, 40, 0.78);
+        font-size: 14px;
+        line-height: 1.6;
+        word-break: break-all;
+        color: var(--dash-text-primary);
+      }
+
+      @media (max-width: 640px) {
+        .scene {
+          min-height: 860px;
+        }
+
+        .route-line {
+          left: 50%;
+          top: 26%;
+          width: 0;
+          height: 30%;
+          border-top: none;
+          border-left: 2px dashed rgba(230, 51, 42, 0.35);
+          transform: translateX(-50%);
+        }
+
+        .route-line::before {
+          inset: 0 -8px;
+          background: linear-gradient(180deg, transparent 0%, rgba(230, 51, 42, 0.22) 50%, transparent 100%);
+        }
+
+        .route-pulse {
+          top: 26%;
+          left: 50%;
+          animation: route-travel-mobile 4.8s ease-in-out infinite;
+        }
+
+        .marker-a {
+          left: 50%;
+          top: 18%;
+        }
+
+        .marker-b {
+          left: 50%;
+          top: 50%;
+        }
+
+        .marker-label {
+          top: 102px;
+          left: 50% !important;
+          right: auto !important;
+          transform: translateX(-50%);
+        }
+
+        .callout {
+          left: 50%;
+          top: 24px;
+          bottom: auto;
+          width: calc(100vw - 40px);
+          transform: translateX(-50%);
+          padding: 20px 18px;
+        }
+
+        h1 {
+          font-size: 30px;
+        }
+
+        .lead {
+          font-size: 15px;
+        }
+      }
+
+      @keyframes shell-float {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        25% {
+          transform: translate3d(10px, -8px, 0);
+        }
+        50% {
+          transform: translate3d(-8px, 10px, 0);
+        }
+        75% {
+          transform: translate3d(6px, 6px, 0);
+        }
+        100% {
+          transform: translate3d(0, 0, 0);
+        }
+      }
+
+      @keyframes marker-a-drift {
+        0% {
+          transform: translate(-50%, -50%) translate3d(0, 0, 0);
+        }
+        25% {
+          transform: translate(-50%, -50%) translate3d(10px, -10px, 0);
+        }
+        50% {
+          transform: translate(-50%, -50%) translate3d(-8px, 8px, 0);
+        }
+        75% {
+          transform: translate(-50%, -50%) translate3d(6px, 6px, 0);
+        }
+        100% {
+          transform: translate(-50%, -50%) translate3d(0, 0, 0);
+        }
+      }
+
+      @keyframes marker-b-drift {
+        0% {
+          transform: translate(-50%, -50%) translate3d(0, 0, 0);
+        }
+        25% {
+          transform: translate(-50%, -50%) translate3d(-8px, 8px, 0);
+        }
+        50% {
+          transform: translate(-50%, -50%) translate3d(8px, -10px, 0);
+        }
+        75% {
+          transform: translate(-50%, -50%) translate3d(-6px, 4px, 0);
+        }
+        100% {
+          transform: translate(-50%, -50%) translate3d(0, 0, 0);
+        }
+      }
+
+      @keyframes icon-pulse {
+        0% {
+          transform: translateY(0) scale(1);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            0 14px 32px rgba(230, 51, 42, 0.22);
+        }
+        50% {
+          transform: translateY(-2px) scale(1.03);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.28),
+            0 18px 40px rgba(230, 51, 42, 0.3);
+        }
+        100% {
+          transform: translateY(0) scale(1);
+          box-shadow:
+            inset 0 1px 0 rgba(255, 255, 255, 0.22),
+            0 14px 32px rgba(230, 51, 42, 0.22);
+        }
+      }
+
+      @keyframes marker-ripple {
+        0% {
+          transform: scale(0.7);
+          opacity: 0;
+        }
+        25% {
+          opacity: 0.5;
+        }
+        100% {
+          transform: scale(1.2);
+          opacity: 0;
+        }
+      }
+
+      @keyframes callout-drift {
+        0% {
+          transform: translateX(-50%) translate3d(0, 0, 0);
+        }
+        25% {
+          transform: translateX(-50%) translate3d(8px, -6px, 0);
+        }
+        50% {
+          transform: translateX(-50%) translate3d(-5px, 8px, 0);
+        }
+        75% {
+          transform: translateX(-50%) translate3d(4px, 4px, 0);
+        }
+        100% {
+          transform: translateX(-50%) translate3d(0, 0, 0);
+        }
+      }
+
+      @keyframes route-travel {
+        0% {
+          left: 22%;
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        10% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        85% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          left: 78%;
+          opacity: 0;
+          transform: scale(0.8);
+        }
+      }
+
+      @keyframes route-travel-mobile {
+        0% {
+          top: 26%;
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        10% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        85% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        100% {
+          top: 50%;
+          opacity: 0;
+          transform: scale(0.8);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="scene">
+        <div class="route-line" aria-hidden="true"></div>
+        <div class="route-pulse" aria-hidden="true"></div>
+
+        <div class="marker marker-a" aria-hidden="true">
+          <div class="icon-badge">Public</div>
+          <div class="marker-label">Previous</div>
+        </div>
+
+        <div class="marker marker-b" aria-hidden="true">
+          <div class="icon-badge">Internal</div>
+          <div class="marker-label">Current</div>
+        </div>
+
+        <div class="callout">
+          <div class="meta">
+            <span class="meta-dot"></span>
+            <span>Dashboard Notice</span>
+          </div>
+          <h1>Dashboard가 새 주소로 이동했어요</h1>
+          <p class="lead">대시보드 페이지가 새 주소로 이동했어요. 아래 주소로 접속해 주세요.</p>
+          <p class="url">https://github.krafton.com/pages/gpp/kos-sdk-dashboard/</p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
